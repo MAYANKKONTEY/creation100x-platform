@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Claude HQ</title>
+<meta name="claude:search" content="A personal hub for your Claude chat history and projects. Import the data export from claude.ai to see activity charts, search every conversation, browse projects with their instructions and files, and mine your chats for content ideas. Looks like an analytics dashboard with a sky-blue header band, stat tiles, a weekly activity chart and a heatmap. Also called a chat archive, conversation explorer or AI usage dashboard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e6edf6);--mute:light-dark(#4f5f75,#97a8bc);
+--line:light-dark(#e2e8ef,#1d2f47);--card:light-dark(#f3f6fa,#11223a);
+--sky:light-dark(#4fb3e8,#103a5e);--skyink:light-dark(#071a2e,#eef6fc);--skymute:light-dark(#123555,#b4cee3);--skycard:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.07));
+--acc:#ff7a1a;--accink:light-dark(#a94400,#ffa25e);--bar:light-dark(#257de0,#338ced);--mark:light-dark(#ffdcbf,#6a340c);
+--h0:light-dark(#edf1f5,#15263d);--h1:light-dark(#cce3fd,#123764);--h2:light-dark(#84b9f3,#1757ac);--h3:light-dark(#338ced,#2370cd);--h4:light-dark(#1b64be,#519ced);--h5:light-dark(#0e3d7e,#9dc8f7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand,.tile b{font-family:Outfit,Inter,system-ui,sans-serif;font-weight:600}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.band{padding-block:clamp(22px,3.4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:var(--skyink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.brand{font-size:21px;color:inherit;text-decoration:none;margin-right:auto}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:inherit;text-decoration:none;padding:0 14px;border-radius:999px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{background:var(--skycard)}
+nav a[aria-current=page]{background:var(--skyink);color:var(--sky)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid currentColor;background:transparent;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--card)}
+.top .btn:hover{background:var(--skycard)}
+.btn.solid{background:var(--skyink);color:var(--sky);border-color:var(--skyink)}
+.src{margin:14px 0 0;font-size:14px;color:var(--skymute)}
+.src button{all:unset;cursor:pointer;text-decoration:underline;font-weight:600;color:var(--skyink)}
+.src button:focus-visible{outline:3px solid var(--acc)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:22px 0 10px;max-width:24ch;letter-spacing:-.01em}
+.sub{margin:0;font-size:17px;max-width:62ch;color:var(--skymute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 14px}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--skyink);background:transparent;cursor:pointer;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--skyink);color:var(--sky)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.tile{background:var(--skycard);border-radius:14px;padding:14px 16px}
+.tile b{display:block;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:14px;color:var(--skymute)}
+.tile.acc b{color:var(--accink)}
+.imp{background:var(--skycard);border-radius:18px;padding:18px;margin-top:16px}
+.impg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:center}
+.steps{margin:0;padding-left:1.3em}.steps li{margin:4px 0}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px dashed currentColor;border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;min-height:120px}
+.drop b{font-family:Outfit,Inter,sans-serif;font-size:20px}
+.drop.over,.drop:hover{background:var(--skycard)}
+.drop:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.impS{margin:14px 0 10px;font-weight:500}
+.impa{display:flex;gap:8px;flex-wrap:wrap}
+#q{width:100%;min-height:56px;border:0;border-radius:14px;padding:0 18px;background:var(--bg);color:var(--ink);font-size:18px;margin-top:8px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px;max-width:100%}
+main h2{font-size:22px;margin:0 0 2px;line-height:1.2}
+.note{color:var(--mute);font-size:14px;margin:0 0 12px}
+main section{margin-bottom:40px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:8px 48px}
+.chart{position:relative;margin-top:8px}
+#wk{display:block;width:100%;overflow:visible}
+#wk .gl{stroke:var(--line);stroke-width:1}
+#wk text{fill:var(--mute);font-size:13px;font-family:Inter,system-ui,sans-serif}
+#wk .tl{fill:var(--ink);font-weight:600}
+#wk .bar{fill:var(--bar);pointer-events:none}
+#wk .hi .bar{fill:var(--acc)}
+#wk .hit{fill:transparent;cursor:default}
+#wk .col:hover .hit{fill:var(--card)}
+details{margin-top:8px;font-size:14px}
+summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.tw{overflow-x:auto;max-height:320px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;position:sticky;top:0;background:var(--bg)}
+td:not(:first-child),th:not(:first-child){text-align:right}
+.hm{display:grid;grid-template-columns:2.6em repeat(24,minmax(0,1fr));gap:2px;margin-top:10px}
+.hm span{font-size:13px;color:var(--mute);white-space:nowrap;line-height:1}
+.hx{padding-bottom:4px;overflow:visible}
+.hy{align-self:center}
+.hc{aspect-ratio:1;border-radius:3px}
+.hc:hover{outline:2px solid var(--ink);outline-offset:-1px}
+.leg{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute);margin-top:10px}
+.leg i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.bars{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.bars button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.4em;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 8px;border-radius:8px;cursor:pointer}
+.bars button:hover{background:var(--card)}
+.bars button:focus-visible{outline:3px solid var(--acc)}
+.bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{height:14px}
+.bt i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:3px}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line)}
+.row{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 8px;cursor:pointer;border-radius:8px}
+.row:hover{background:var(--card)}
+.row:focus-visible{outline:3px solid var(--acc)}
+.row b{display:block;font-weight:600;overflow-wrap:anywhere}
+.row small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.row .sn{display:block;margin-top:4px;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--card);color:var(--ink);margin-right:6px}
+.top .chip{background:var(--skycard);color:var(--skyink)}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.pc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:16px;background:var(--card);min-height:180px}
+.pc:hover{outline:2px solid var(--bar)}
+.pc:focus-visible{outline:3px solid var(--acc)}
+.pn{font-family:Outfit,Inter,sans-serif;font-weight:600;font-size:20px;line-height:1.2}
+.pd{color:var(--mute);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pc .meta{margin-top:auto;font-size:14px;display:flex;gap:14px;flex-wrap:wrap}
+.pc .meta b{font-family:Outfit,Inter,sans-serif;font-size:18px}
+.pre{white-space:pre-wrap;background:var(--card);border-radius:14px;padding:16px;margin:8px 0 0;font-size:15px;overflow-wrap:anywhere}
+.files details{border-top:1px solid var(--line);margin:0}
+.files summary{color:var(--ink);font-weight:500;font-size:15px;gap:8px}
+.files summary small{color:var(--mute);font-weight:400}
+.files .pre{max-height:360px;overflow:auto;margin-bottom:12px;font-size:14px}
+.qs{list-style:none;margin:0;padding:0}
+.qs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+.qs .row{padding:8px}
+.star{min-height:44px;min-width:64px;border-radius:10px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:600;font-size:14px}
+.star[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#2a1100}
+.fw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.fc{background:var(--card);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column}
+.fc h3{font-size:18px;margin:0 0 8px;line-height:1.25}
+.fc ol{margin:0 0 10px;padding-left:1.3em;font-size:15px}
+.fc li{margin:2px 0}
+.fc footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fc footer button.link{all:unset;cursor:pointer;color:var(--mute);font-size:13px;text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc footer button.link:focus-visible{outline:3px solid var(--acc)}
+.sv{list-style:none;margin:8px 0 12px;padding:0;max-height:520px;overflow:auto}
+.sv li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.sv p{margin:0;white-space:pre-line;font-size:15px;overflow-wrap:anywhere}
+.sv small{color:var(--mute);font-size:13px}
+.more{margin-top:12px}
+.empty{background:var(--card);border-radius:16px;padding:22px;color:var(--mute)}
+.rd{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.rdh{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px);z-index:1}
+.wn{max-width:840px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.rdh .wn{display:flex;align-items:center;gap:8px 12px;padding-block:10px;flex-wrap:wrap}
+.rdm{flex:1 1 220px}
+.rdm h2{font-size:19px;margin:0;line-height:1.25;overflow-wrap:anywhere}
+.rdm p{margin:0;font-size:13px;color:var(--mute)}
+.sum{background:var(--card);border-radius:14px;padding:14px 16px;margin:18px 0 0;font-size:15px;color:var(--mute)}
+.msg{padding:18px 0;border-bottom:1px solid var(--line)}
+.who{font-weight:600;font-size:14px;margin-bottom:6px;display:flex;gap:8px;align-items:baseline}
+.who small{color:var(--mute);font-weight:400}
+.msg.h .body{background:var(--card);padding:12px 16px;border-radius:14px}
+.body{overflow-wrap:anywhere}
+.body p{margin:0 0 .75em}.body p:last-child{margin-bottom:0}
+.body h4{font-size:17px;margin:1em 0 .4em}
+.body pre{background:var(--card);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:14px;margin:0 0 .75em}
+.msg.h .body pre{background:var(--bg)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+pre code{overflow-wrap:normal}
+.cb{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bg);border-top:2px solid var(--ink);padding-block:14px calc(14px + env(safe-area-inset-bottom,0px))}
+.cb textarea{width:100%;height:160px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:10px;font-size:14px;margin:6px 0 10px}
+#tip{position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:7px 10px;border-radius:8px;white-space:pre-line;max-width:260px}
+#tip b{font-size:15px}
+@media(max-width:600px){table{font-size:13px}.bars button{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em;gap:8px}.hm{grid-template-columns:2.2em repeat(24,minmax(0,1fr));gap:1px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="#dashboard">My Claude HQ</a>
+      <nav id="tabs" aria-label="Views">
+        <a href="#dashboard">Dashboard</a><a href="#search">Search</a><a href="#projects">Projects</a><a href="#ideas">Ideas</a>
+      </nav>
+      <button id="impBtn" class="btn solid" aria-expanded="false" aria-controls="imp">Import</button>
+    </div>
+    <div id="imp" class="imp" hidden>
+      <div class="impg">
+        <ol class="steps">
+          <li>On claude.ai, open <b>Settings → Privacy</b> and choose <b>Export data</b>.</li>
+          <li>Open the link in the email you get and download the .zip.</li>
+          <li>Drop the .zip here, or the <b>conversations.json</b> and <b>projects.json</b> inside it. Re-import any time to refresh.</li>
+        </ol>
+        <label class="drop" id="drop" for="file"><b>Drop your export here</b><span>or click to choose files</span>
+          <input id="file" class="sr" type="file" accept=".zip,.json,application/zip,application/json" multiple></label>
+      </div>
+      <p id="impS" class="impS" aria-live="polite">Your chats stay in this browser. Nothing is uploaded anywhere.</p>
+      <div class="impa"><button class="btn" data-act="sample">Show sample data</button><button class="btn" data-act="clear" id="clearBtn">Clear my data</button></div>
+    </div>
+    <p id="src" class="src"></p>
+    <div id="hero"><h1>Loading your chats…</h1></div>
+  </div>
+</header>
+<main class="band"><div class="wrap" id="body"></div></main>
+
+<div id="rd" class="rd" hidden role="dialog" aria-modal="true" aria-labelledby="rdT">
+  <div class="rdh"><div class="wn">
+    <button class="btn" id="rdClose" data-act="close">← Back</button>
+    <div class="rdm"><h2 id="rdT"></h2><p id="rdM"></p></div>
+    <button class="btn" data-act="copychat">Copy as Markdown</button>
+  </div></div>
+  <div class="wn" id="rdB"></div>
+</div>
+<div id="cb" class="cb" hidden><div class="wn">
+  <p style="margin:0">Copying is blocked here. Select the text below and copy it yourself.</p>
+  <textarea id="cbT" readonly aria-label="Text to copy"></textarea>
+  <button class="btn" data-act="cbx">Close</button>
+</div></div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,NF=new Intl.NumberFormat(),CF=new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1});
+const fmtD=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const fmtDS=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const fmtDT=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const fmtMY=t=>new Date(t).toLocaleDateString(undefined,{month:'short',year:'numeric'});
+const dkey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const ts=v=>{const t=typeof v==='number'?v:Date.parse(v);return isNaN(t)?0:t};
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const hourLbl=h=>`${h%12||12} ${h<12?'am':'pm'}`;
+const plural=(n,w)=>`${NF.format(n)} ${w}${n===1?'':'s'}`;
+const wc=s=>{let n=0,inW=false;for(let i=0;i<s.length;i++){const sp=s.charCodeAt(i)<=32;if(!sp&&!inW)n++;inW=!sp}return n};
+const tick=()=>new Promise(r=>setTimeout(r,0));
+const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function hl(raw,terms){
+  raw=String(raw).replace(/[\u0001\u0002]/g,'');
+  if(!terms||!terms.length)return raw;
+  return raw.replace(new RegExp('('+terms.map(reEsc).join('|')+')','gi'),'\u0001$1\u0002');
+}
+const fin=h=>h.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>');
+const mk=(raw,terms)=>fin(esc(hl(raw,terms)));
+function md(src){
+  return String(src).replace(/\r\n?/g,'\n').split('```').map((p,i)=>{
+    if(i%2){const nl=p.indexOf('\n');const code=nl>-1?p.slice(nl+1):p;return `<pre><code>${esc(code.replace(/\n$/,''))}</code></pre>`}
+    return p.split(/\n{2,}/).map(b=>b.trim()).filter(Boolean).map(b=>{
+      let h=esc(b).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+      const lines=h.split('\n');
+      if(lines.length===1&&/^#{1,4}\s/.test(h))return `<h4>${h.replace(/^#{1,4}\s+/,'')}</h4>`;
+      return `<p>${lines.map(l=>l.replace(/^#{1,4}\s+(.*)/,'<b>$1</b>')).join('<br>')}</p>`;
+    }).join('');
+  }).join('');
+}
+
+/* ---------- storage (IndexedDB, falls back to memory) ---------- */
+const idb=(()=>{let p;
+  const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('claude-hq',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+  const run=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const tx=db.transaction('kv',mode);const st=tx.objectStore('kv');const rq=fn(st);tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})};
+  return{
+    async get(k){try{return await run('readonly',s=>s.get(k))}catch(e){return undefined}},
+    async set(k,v){try{await run('readwrite',s=>s.put(v,k));return true}catch(e){return false}},
+    async del(k){try{await run('readwrite',s=>s.delete(k));return true}catch(e){return false}}
+  };
+})();
+
+/* ---------- state ---------- */
+let D=null,persisted=false,saved=[],range='all',view='dashboard',projSel=null;
+let sq='',sp='all',sw='any',sd='all',ss='best',shown=50,lastTerms=[];
+let qN=20,fN=12,topicsAll=null,mined=null,cur=null,lastFocus=null,WK=null;
+const byId=new Map(),projById=new Map();
+let allDays=new Set(),firstAt=0;
+
+/* ---------- import: Claude export -> normalized ---------- */
+function msgText(m){
+  if(Array.isArray(m.content)&&m.content.length){
+    const parts=[];
+    for(const b of m.content){
+      if(!b)continue;
+      if(b.type==='text'&&typeof b.text==='string'&&b.text.trim())parts.push(b.text);
+      else if(b.type==='tool_use'&&b.name)parts.push(`[Used tool: ${b.name}]`);
+    }
+    if(parts.length)return parts.join('\n\n');
+  }
+  return typeof m.text==='string'?m.text:'';
+}
+function normConvs(arr){
+  const out=[];
+  for(const c of arr){
+    if(!c||!Array.isArray(c.chat_messages))continue;
+    const files=new Set();
+    const msgs=c.chat_messages.map(m=>{
+      for(const f of [...(m.attachments||[]),...(m.files||[])])if(f&&(f.file_name||f.name))files.add(String(f.file_name||f.name));
+      return{r:m.sender==='human'?'h':'a',t:msgText(m),at:ts(m.created_at)||ts(c.created_at)};
+    }).filter(m=>m.t.trim());
+    const created=ts(c.created_at)||(msgs[0]&&msgs[0].at)||Date.now();
+    const first=msgs.find(m=>m.r==='h');
+    out.push({id:String(c.uuid||('c'+out.length)),title:String(c.name||'').trim()||(first?first.t.slice(0,70).replace(/\s+/g,' '):'Untitled chat'),
+      created,updated:ts(c.updated_at)||created,pid:c.project_uuid||(c.project&&c.project.uuid)||c.project_id||null,
+      summary:typeof c.summary==='string'?c.summary:'',files:[...files],msgs});
+  }
+  return out;
+}
+function normProjects(arr){
+  return arr.filter(p=>p&&p.uuid&&('docs' in p||'prompt_template' in p||'description' in p)).map(p=>({
+    id:String(p.uuid),name:String(p.name||'Untitled project'),desc:String(p.description||''),instr:String(p.prompt_template||''),
+    created:ts(p.created_at),updated:ts(p.updated_at),starter:!!p.is_starter_project,
+    docs:(Array.isArray(p.docs)?p.docs:[]).map(d=>({name:String(d.filename||d.name||'file'),content:String(d.content||''),created:ts(d.created_at)}))
+  }));
+}
+const pack=d=>({source:d.source,importedAt:d.importedAt,
+  convs:d.convs.map(c=>({id:c.id,title:c.title,created:c.created,updated:c.updated,pid:c.pid,summary:c.summary||'',files:c.files||[],msgs:c.msgs.map(m=>({r:m.r,t:m.t,at:m.at}))})),
+  projects:d.projects.map(p=>({id:p.id,name:p.name,desc:p.desc,instr:p.instr,created:p.created,updated:p.updated,starter:p.starter,docs:p.docs}))});
+
+async function doImport(list){
+  const files=[...list];if(!files.length)return;
+  const say=t=>{$('#impS').textContent=t};
+  let convs=null,projs=null;
+  const take=(name,txt)=>{
+    let j;try{j=JSON.parse(txt)}catch(e){throw new Error(`${name.split('/').pop()} isn't valid JSON.`)}
+    if(!Array.isArray(j))return;
+    if(j.some(x=>x&&Array.isArray(x.chat_messages)))convs=(convs||[]).concat(normConvs(j));
+    else if(j.some(x=>x&&('prompt_template' in x||'docs' in x)))projs=(projs||[]).concat(normProjects(j));
+  };
+  try{
+    for(const f of files){
+      const mb=(f.size/1048576).toFixed(1);
+      if(/\.zip$/i.test(f.name)||/zip/.test(f.type)){
+        if(!window.JSZip)throw new Error("Zip support didn't load (no internet?). Unzip the export and drop conversations.json and projects.json instead.");
+        say(`Opening ${f.name} (${mb} MB)…`);
+        const z=await JSZip.loadAsync(f);
+        const es=Object.values(z.files).filter(e=>!e.dir&&/(^|\/)(conversations|projects)\.json$/i.test(e.name));
+        if(!es.length)throw new Error('That zip has no conversations.json or projects.json in it.');
+        for(const e of es){
+          const nm=e.name.split('/').pop();
+          const txt=await e.async('string',m=>say(`Unzipping ${nm} · ${Math.round(m.percent)}%`));
+          say(`Reading ${nm} (${(txt.length/1048576).toFixed(1)} MB)…`);await tick();
+          take(e.name,txt);
+        }
+      }else if(/\.json$/i.test(f.name)||/json/.test(f.type)){
+        say(`Reading ${f.name} (${mb} MB)…`);await tick();
+        take(f.name,await f.text());
+      }
+    }
+    if(!convs&&!projs)throw new Error("Those files don't look like a Claude export. Look for conversations.json and projects.json.");
+    const keep=D&&D.source==='export';
+    D={source:'export',importedAt:Date.now(),convs:convs||(keep?D.convs:[]),projects:projs||(keep?D.projects:[])};
+    const dedupe=a=>[...new Map(a.map(x=>[x.id,x])).values()];
+    D.convs=dedupe(D.convs);D.projects=dedupe(D.projects);
+    say('Saving in this browser…');await tick();
+    persisted=await idb.set('data',pack(D));
+    projSel=null;prep();render();
+    say(`Imported ${plural(D.convs.length,'chat')} and ${plural(D.projects.length,'project')}.`+(persisted?'':" This browser wouldn't save them, so they last until you close the tab."));
+  }catch(err){say(err&&err.message?err.message:String(err))}
+}
+
+/* ---------- derived data ---------- */
+function prep(){
+  byId.clear();projById.clear();allDays=new Set();firstAt=Infinity;
+  for(const p of D.projects){p.chats=[];projById.set(p.id,p)}
+  for(const c of D.convs){
+    c.lt=c.title.toLowerCase();
+    const h=[],a=[];let last=c.created;
+    for(const m of c.msgs){m.w=wc(m.t);if(m.r==='h'){h.push(m.t);allDays.add(dkey(m.at))}else a.push(m.t);if(m.at>last)last=m.at}
+    c.hh=h.join('\n').toLowerCase();c.ha=a.join('\n').toLowerCase();c.last=last;
+    if(c.created<firstAt)firstAt=c.created;
+    byId.set(c.id,c);
+    const p=c.pid&&projById.get(c.pid);if(p)p.chats.push(c);
+  }
+  D.convs.sort((a,b)=>b.last-a.last);
+  for(const p of D.projects){p.chats.sort((a,b)=>b.last-a.last);p.last=Math.max(p.updated||0,p.created||0,p.chats.length?p.chats[0].last:0)}
+  D.projects.sort((a,b)=>(a.starter-b.starter)||(b.last-a.last));
+  D.linked=D.convs.some(c=>c.pid&&projById.has(c.pid));
+  topicsAll=null;mined=null;
+}
+const inProj=c=>c.pid&&projById.has(c.pid);
+function streak(){
+  const d=new Date();d.setHours(12,0,0,0);
+  if(!allDays.has(dkey(d)))d.setDate(d.getDate()-1);
+  let n=0;while(allDays.has(dkey(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+const RANGES={'30':30,'90':90,'365':365,'all':0};
+const rStart=()=>RANGES[range]?Date.now()-RANGES[range]*DAY:0;
+
+function buckets(s0){
+  const now=Date.now();const start=Math.max(s0,firstAt);
+  if(!isFinite(start)||start>now)return{b:[],monthly:false};
+  const monthly=(now-start)/(7*DAY)>78;
+  let d=new Date(start);
+  d=monthly?new Date(d.getFullYear(),d.getMonth(),1):new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));
+  const b=[];
+  while(d.getTime()<=now){const n=monthly?new Date(d.getFullYear(),d.getMonth()+1,1):new Date(d.getFullYear(),d.getMonth(),d.getDate()+7);b.push({s:d.getTime(),e:n.getTime(),c:0,m:0});d=n}
+  const find=t=>{let lo=0,hi=b.length-1;while(lo<=hi){const mid=(lo+hi)>>1;if(t<b[mid].s)hi=mid-1;else if(t>=b[mid].e)lo=mid+1;else return mid}return -1};
+  for(const c of D.convs){
+    if(c.created>=s0){const i=find(c.created);if(i>-1)b[i].c++}
+    if(c.last<s0)continue;
+    for(const m of c.msgs)if(m.at>=s0){const i=find(m.at);if(i>-1)b[i].m++}
+  }
+  return{b,monthly};
+}
+function stats(){
+  const s0=rStart();let chats=0,msgs=0,hw=0,aw=0;
+  const heat=new Array(168).fill(0),days=new Set(),pc=new Map(),inR=[];
+  for(const c of D.convs){
+    if(c.created>=s0){chats++;inR.push(c);const k=inProj(c)?c.pid:'';pc.set(k,(pc.get(k)||0)+1)}
+    if(c.last<s0)continue;
+    for(const m of c.msgs){
+      if(m.at<s0)continue;msgs++;
+      if(m.r==='h'){hw+=m.w;const d=new Date(m.at);heat[((d.getDay()+6)%7)*24+d.getHours()]++;days.add(dkey(m.at))}else aw+=m.w;
+    }
+  }
+  const dayT=[0,0,0,0,0,0,0],hrT=new Array(24).fill(0);
+  heat.forEach((v,i)=>{dayT[Math.floor(i/24)]+=v;hrT[i%24]+=v});
+  const pd=dayT.indexOf(Math.max(...dayT)),ph=hrT.indexOf(Math.max(...hrT));
+  return{chats,msgs,hw,aw,heat,days:days.size,pc,inR,pd,ph,hasHeat:heat.some(v=>v),wk:buckets(s0)};
+}
+
+/* ---------- topics ---------- */
+const STOP=new Set(("the and for are but not you your yours with this that these those from have has had was were will would could should can cant can't don't dont doesnt doesn't didnt didn't its it's i'm im ive i've i'd i'll you're you've you'll we're we've they're what's let's that's there's here's who's "+
+"what when where which who whom why how all any each few more most other some such only own same than too very just also into over under again then once here there about above below after before between both during out off our ours they them their theirs been being does did doing get got gets make made makes want wants need needs like know think thing things way much many well "+
+"use using used tool please help thanks thank okay sure yes give write tell show explain create something someone one two three four five now new good great best better really still even every per via etc able won't isn't aren't wasn't weren't hasn't haven't let may might must shall since while upon within without because though although whether either neither yet "+
+"ask asked asking question questions answer month months year years minute minutes hour hours count counts word words line lines reply replies example examples said say says see seen look looking going take taking come coming keep put set try trying start started kind sort bit lot lots time times day days week weeks today tomorrow yesterday claude chat chats message messages hey hello also can't i'll that's into onto them then there those itself myself yourself her his him she he me my mine we us it is am be an as at by if in of on or so to up do no go").split(/\s+/));
+function topics(convs,k){
+  const uni=new Map(),bi=new Map();
+  for(const c of convs){
+    const raw=(c.lt+'\n'+c.hh).replace(/[’‘]/g,"'").match(/[a-z][a-z0-9+#'.-]*/g)||[];
+    const w=raw.map(x=>x.replace(/['.-]+$/,'').replace(/'s$/,''));
+    const ok=w.map(x=>x.length>=3&&x.length<=24&&!STOP.has(x)&&!/^\d/.test(x));
+    const su=new Set(),sb=new Set();
+    for(let i=0;i<w.length;i++){if(!ok[i])continue;su.add(w[i]);if(ok[i+1]&&w[i]!==w[i+1])sb.add(w[i]+' '+w[i+1])}
+    for(const x of su)uni.set(x,(uni.get(x)||0)+1);
+    for(const x of sb)bi.set(x,(bi.get(x)||0)+1);
+  }
+  const n=convs.length,maxDf=n>=20?n*0.5:Infinity,minDf=Math.max(2,Math.ceil(n*0.02));
+  const list=[...uni].filter(([,d])=>d>=minDf&&d<=maxDf).map(([w,d])=>({w,d,s:d}))
+    .concat([...bi].filter(([,d])=>d>=minDf).map(([w,d])=>({w,d,s:d*1.6})));
+  list.sort((a,b)=>b.s-a.s||a.w.localeCompare(b.w));
+  const out=[];
+  for(const t of list){
+    if(out.length>=k)break;
+    if(!t.w.includes(' ')&&out.some(o=>o.w.includes(' ')&&o.w.split(' ').includes(t.w)&&o.d>=t.d*0.7))continue;
+    if(t.w.includes(' ')&&out.some(o=>!o.w.includes(' ')&&t.w.split(' ').includes(o.w)&&t.d>=o.d*0.7)){const i=out.findIndex(o=>!o.w.includes(' ')&&t.w.split(' ').includes(o.w));out.splice(i,1)}
+    out.push(t);
+  }
+  return out.sort((a,b)=>b.d-a.d);
+}
+
+/* ---------- content mining ---------- */
+const LI=/^\s*(?:\d+[.)]|[-*•])\s+(.+)/;
+function mine(){
+  if(mined)return mined;
+  const qs=[],fw=[],sq=new Set(),sf=new Set();
+  for(const c of D.convs){
+    for(const m of c.msgs){
+      if(m.r==='h'){
+        for(const s of m.t.split(/\n+|(?<=[?!.])\s+/)){
+          const t=s.trim().replace(/^[-*>\d.)\s]+/,'');
+          if(t.endsWith('?')&&t.length>=20&&t.length<=220&&!/[{};=<>]/.test(t)){const k=t.toLowerCase();if(!sq.has(k)){sq.add(k);qs.push({text:t,cid:c.id,at:m.at})}}
+        }
+      }else{
+        const lines=m.t.split('\n');let run=[],head='',code=false;
+        const flush=()=>{
+          if(run.length>=3){
+            const title=(head||c.title).replace(/^#+\s*/,'').replace(/\*\*/g,'').replace(/:\s*$/,'').trim().slice(0,120)||c.title;
+            const k=title.toLowerCase()+'|'+run[0].toLowerCase();
+            if(!sf.has(k)){sf.add(k);fw.push({title,items:run.slice(0,8),n:run.length,cid:c.id,at:m.at})}
+          }
+          run=[];
+        };
+        for(let j=0;j<lines.length;j++){
+          const L=lines[j];
+          if(L.trim().startsWith('```')){code=!code;flush();continue}
+          if(code)continue;
+          const mm=L.match(LI);
+          if(mm){
+            if(!run.length){let k=j-1;while(k>=0&&!lines[k].trim())k--;head=k>=0&&!LI.test(lines[k])?lines[k].trim():''}
+            run.push(mm[1].replace(/\*\*/g,'').replace(/`/g,'').trim().slice(0,160));
+          }else if(L.trim())flush();
+        }
+        flush();
+      }
+    }
+  }
+  qs.sort((a,b)=>b.at-a.at);fw.sort((a,b)=>b.at-a.at);
+  return mined={qs,fw};
+}
+const fwText=f=>`${f.title}\n${f.items.map((x,i)=>`${i+1}. ${x}`).join('\n')}`;
+const skey=(kind,text)=>kind+':'+text.slice(0,240);
+const isSaved=k=>saved.some(s=>s.k===k);
+
+/* ---------- rendering ---------- */
+function srcLine(){
+  const el=$('#src');
+  if(!D||D.source==='empty'){el.textContent='No data yet. Import your Claude export to begin.';return}
+  if(D.source==='sample'){el.innerHTML='Showing sample chats. <button data-act="imp">Import your Claude export</button> to see your own.';return}
+  el.textContent=`${plural(D.convs.length,'chat')} and ${plural(D.projects.length,'project')} from your export of ${fmtD(D.importedAt)} · `+(persisted?'stored only in this browser':"not saved, this browser blocked storage");
+}
+function setTabs(){for(const a of document.querySelectorAll('#tabs a')){if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+function render(){
+  srcLine();setTabs();
+  const H=$('#hero'),B=$('#body');
+  if(!D||(!D.convs.length&&!D.projects.length)){
+    H.innerHTML='<h1>Bring your Claude history home</h1><p class="sub">Export your data from claude.ai, drop the zip into the panel above, and every chat and project lands here: charts, search, projects and content ideas.</p>';
+    B.innerHTML='<div class="empty">Nothing imported yet. Your data never leaves this browser.</div>';
+    openImp(true);return;
+  }
+  ({dashboard:vDash,search:vSearch,projects:vProj,ideas:vIdeas})[view](H,B);
+}
+const barsHTML=(rows,act)=>{
+  const max=Math.max(1,...rows.map(r=>r.v));
+  return `<ul class="bars">${rows.map(r=>`<li><button data-act="${act}" data-id="${esc(r.id)}" data-tip="${esc(r.tip||'')}"><span class="bn">${esc(r.name)}</span><span class="bt"><i style="width:${(r.v/max*100).toFixed(1)}%"></i></span><span class="bv">${NF.format(r.v)}</span></button></li>`).join('')}</ul>`;
+};
+function rowHTML(c,terms){
+  const p=inProj(c)&&projById.get(c.pid);
+  return `<li><button class="row" data-act="open" data-id="${esc(c.id)}"><b>${mk(c.title,terms)}</b><small>${p?`<span class="chip">${esc(p.name)}</span>`:''}${fmtD(c.last)} · ${plural(c.msgs.length,'message')}</small><span class="sn">${snip(c,terms)}</span></button></li>`;
+}
+function snip(c,terms){
+  let m=null,i=0;
+  if(terms.length){for(const x of c.msgs){if(sw==='h'&&x.r!=='h'||sw==='a'&&x.r!=='a')continue;const j=x.t.toLowerCase().indexOf(terms[0]);if(j>-1){m=x;i=j;break}}}
+  if(!m){m=c.msgs.find(x=>x.r==='h')||c.msgs[0];i=0}
+  if(!m)return c.summary?esc(c.summary.slice(0,180)):'';
+  const a=Math.max(0,i-70),body=m.t.slice(a,a+210).replace(/\s+/g,' ').trim();
+  return (m.r==='a'?'Claude: ':'')+mk((a?'…':'')+body+(m.t.length>a+210?'…':''),terms);
+}
+
+/* dashboard */
+function vDash(H,B){
+  const S=stats(),rl={'30':'in the last 30 days','90':'in the last 90 days','365':'in the last 12 months','all':`since ${fmtMY(firstAt)}`}[range];
+  const head=S.chats?`${plural(S.chats,'chat')} ${rl}`+(S.hasHeat?`, mostly on ${DAYS[S.pd]}s around ${hourLbl(S.ph)}`:''):'No chats in this period';
+  const wb=S.wk.b,top=wb.reduce((m,x,i)=>x.c>(wb[m]?wb[m].c:-1)?i:m,0);
+  const subs=[];
+  if(S.hw)subs.push(`Claude wrote ${(S.aw/S.hw).toFixed(1)}× as many words as you`);
+  if(wb.length&&wb[top].c)subs.push(`busiest ${S.wk.monthly?'month':'week'}: ${S.wk.monthly?fmtMY(wb[top].s):'week of '+fmtDS(wb[top].s)}, ${plural(wb[top].c,'chat')}`);
+  const st=streak();
+  H.innerHTML=`<h1>${esc(head)}</h1><p class="sub">${esc(subs.join(' · ')||'Try a longer range.')}</p>
+  <div class="chips" role="group" aria-label="Time range">${[['30','30 days'],['90','90 days'],['365','12 months'],['all','All time']].map(([k,l])=>`<button data-act="range" data-r="${k}" aria-pressed="${range===k}">${l}</button>`).join('')}</div>
+  <div class="tiles">${[[NF.format(S.chats),'chats'],[NF.format(S.msgs),'messages'],[CF.format(S.hw),'words you wrote'],[CF.format(S.aw),'words Claude wrote'],[NF.format(S.days),'active days'],[NF.format(st),'day streak now','acc']].map(([v,l,c])=>`<div class="tile ${c||''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+
+  let proj='';
+  if(!D.projects.length)proj='<p class="note">No projects in this data.</p>';
+  else if(D.linked){
+    const rows=[...S.pc].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([id,v])=>{const p=id&&projById.get(id);return{id,name:p?p.name:'No project',v,tip:`${plural(v,'chat')}${p?` · last active ${fmtD(p.last)}`:''}`}});
+    proj=rows.length?barsHTML(rows,'proj'):'<p class="note">No chats in this period.</p>';
+  }else{
+    proj='<p class="note">Your export doesn\'t say which project each chat belongs to, so these are sorted by last update.</p>'+barsHTML(D.projects.slice(0,8).map(p=>({id:p.id,name:p.name,v:p.docs.length,tip:`${plural(p.docs.length,'file')} · updated ${fmtD(p.last)}`})),'proj').replace('<ul','<ul aria-label="Files per project"');
+  }
+  const tp=topics(S.inR,10);
+  const lv=[1,2,3,4,5].map(i=>`<i style="background:var(--h${i})"></i>`).join('');
+  B.innerHTML=`
+  <section><h2>${S.wk.monthly?'Chats per month':'Chats per week'}</h2><p class="note">${wb.length&&wb[top].c?'Your busiest period is in orange. Hover a bar for messages too.':'Nothing to chart for this range yet.'}</p>
+    <div class="chart"><svg id="wk" height="240" role="img" aria-label="Column chart of chats started per ${S.wk.monthly?'month':'week'}"></svg></div>
+    <details><summary>Show as a table</summary><div class="tw"><table><thead><tr><th>${S.wk.monthly?'Month':'Week of'}</th><th>Chats</th><th>Messages</th></tr></thead><tbody>${wb.slice().reverse().map(x=>`<tr><td>${S.wk.monthly?fmtMY(x.s):fmtD(x.s)}</td><td>${x.c}</td><td>${x.m}</td></tr>`).join('')}</tbody></table></div></details>
+  </section>
+  <div class="grid2">
+    <section><h2>When you talk to Claude</h2><p class="note">Your messages by weekday and hour, in your local time.</p>${S.hasHeat?heatHTML(S.heat)+`<div class="leg">Fewer ${lv} more</div>`:'<p class="empty">No messages from you in this period.</p>'}</section>
+    <section><h2>Projects</h2><p class="note">${D.linked?'Chats started in each project. Tap one to open it.':''}</p>${proj}</section>
+  </div>
+  <div class="grid2">
+    <section><h2>Topics you keep coming back to</h2><p class="note">Number of chats that mention each one. Tap to search.</p>${tp.length?barsHTML(tp.map(t=>({id:t.w,name:t.w,v:t.d,tip:`Mentioned in ${plural(t.d,'chat')}`})),'topic'):'<p class="empty">Not enough chats in this period to spot topics.</p>'}</section>
+    <section><h2>Recent chats</h2><p class="note">Newest activity first.</p><ul class="list">${S.inR.slice(0,6).map(c=>rowHTML(c,[])).join('')||'<li class="note" style="padding:12px 0">No chats in this period.</li>'}</ul>${S.inR.length>6?'<a class="btn more" href="#search" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">See all chats</a>':''}</section>
+  </div>`;
+  WK=S.wk;drawWk();wkRO.disconnect();const svg=$('#wk');if(svg)wkRO.observe(svg);
+}
+function heatHTML(heat){
+  const max=Math.max(1,...heat);
+  let h='<div class="hm" role="img" aria-label="Heatmap of your messages by weekday and hour"><span></span>';
+  for(let i=0;i<24;i++)h+=`<span class="hx">${i%6===0?hourLbl(i).replace(' ',''):''}</span>`;
+  for(let d=0;d<7;d++){
+    h+=`<span class="hy">${DAYS[d].slice(0,3)}</span>`;
+    for(let r=0;r<24;r++){const v=heat[d*24+r];const l=v?Math.min(5,1+Math.floor(v/max*4.999)):0;h+=`<span class="hc" style="background:var(--h${l})" data-tip="${v} message${v===1?'':'s'}\n${DAYS[d]}, ${hourLbl(r)}–${hourLbl((r+1)%24)}"></span>`}
+  }
+  return h+'</div>';
+}
+const nice=v=>{if(v<=4)return 4;const p=10**Math.floor(Math.log10(v)),f=v/p;return(f<=1?1:f<=2?2:f<=4?4:f<=6?6:f<=8?8:10)*p};
+const barPath=(x,y,w,h,r)=>{r=Math.min(r,w/2,h);return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`};
+function drawWk(){
+  const svg=$('#wk');if(!svg||!WK)return;
+  const b=WK.b,n=b.length;if(!n){svg.innerHTML='';return}
+  const W=svg.clientWidth||640,H=240,L=34,R=8,T=26,Bm=28,iw=W-L-R,ih=H-T-Bm;
+  const max=nice(Math.max(...b.map(x=>x.c)));const step=iw/n;const bw=Math.max(2,Math.min(30,step-2,step*0.72));
+  let g='';
+  for(const v of [0,max/2,max]){const y=(T+ih-v/max*ih).toFixed(1);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-8}" y="${+y+4}" text-anchor="end">${NF.format(v)}</text>`}
+  const top=b.reduce((m,x,i)=>x.c>b[m].c?i:m,0);
+  let lastX=-99,prevM=-1;
+  b.forEach((x,i)=>{
+    const x0=L+step*i,cx=x0+step/2,h=x.c/max*ih,y=T+ih-h,d=new Date(x.s);
+    const lab=WK.monthly?(d.getMonth()===0||i===0?d.toLocaleDateString(undefined,{month:'short',year:'numeric'}):d.toLocaleDateString(undefined,{month:'short'})):(d.getMonth()!==prevM?(d.getMonth()===0||i===0?d.toLocaleDateString(undefined,{month:'short',year:'2-digit'}):d.toLocaleDateString(undefined,{month:'short'})):'');
+    prevM=d.getMonth();
+    if(lab&&cx-lastX>=(WK.monthly?58:48)&&cx>L+10){g+=`<text x="${cx.toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(lab)}</text>`;lastX=cx}
+    const tip=`${plural(x.c,'chat')} · ${plural(x.m,'message')}\n${WK.monthly?fmtMY(x.s):'Week of '+fmtD(x.s)}`;
+    g+=`<g class="col${i===top&&x.c?' hi':''}"><rect class="hit" x="${x0.toFixed(1)}" y="${T}" width="${step.toFixed(1)}" height="${ih}" data-tip="${esc(tip)}"/>${h>0?`<path class="bar" d="${barPath(cx-bw/2,y,bw,h,4)}"/>`:''}</g>`;
+  });
+  if(b[top].c){const cx=L+step*top+step/2,y=T+ih-b[top].c/max*ih;const an=cx<L+50?'start':cx>W-60?'end':'middle';g+=`<text class="tl" x="${cx.toFixed(1)}" y="${Math.max(14,y-8).toFixed(1)}" text-anchor="${an}">${b[top].c}</text>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+const wkRO=new ResizeObserver(()=>drawWk());
+
+/* search */
+function parseQ(q){const t=[];q.replace(/"([^"]+)"|(\S+)/g,(m,a,b)=>{const x=(a||b||'').toLowerCase().trim();if(x)t.push(x);return m});return t}
+const cnt=(h,t)=>{let n=0,i=0;while((i=h.indexOf(t,i))>-1&&n<50){n++;i+=t.length}return n};
+const hits=(c,t)=>sw==='t'?cnt(c.lt,t):sw==='h'?cnt(c.hh,t):sw==='a'?cnt(c.ha,t):cnt(c.lt,t)+cnt(c.hh,t)+cnt(c.ha,t);
+function vSearch(H,B){
+  const opt=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`;
+  H.innerHTML=`<h1>Search ${plural(D.convs.length,'chat')}</h1><label class="sr" for="q">Search your chats</label>
+  <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder='Try pricing, hooks or a "phrase in quotes"' value="${esc(sq)}">
+  <div class="filters">
+    <label class="sr" for="qp">Project</label><select id="qp">${opt('all','All projects',sp)}${D.projects.length?opt('none','No project',sp):''}${D.projects.map(p=>opt(p.id,p.name,sp)).join('')}</select>
+    <label class="sr" for="qw">Look in</label><select id="qw">${opt('any','Anywhere',sw)}${opt('h','Your messages',sw)}${opt('a',"Claude's replies",sw)}${opt('t','Titles only',sw)}</select>
+    <label class="sr" for="qd">Date</label><select id="qd">${opt('all','Any time',sd)}${opt('30','Last 30 days',sd)}${opt('90','Last 90 days',sd)}${opt('365','Last 12 months',sd)}</select>
+    <label class="sr" for="qs">Sort</label><select id="qs">${opt('best','Best match',ss)}${opt('new','Newest first',ss)}${opt('old','Oldest first',ss)}</select>
+  </div>`;
+  B.innerHTML='<p id="qn" class="note" aria-live="polite"></p><ul id="res" class="list"></ul><button id="more" class="btn more" hidden>Show 50 more</button>';
+  const q=$('#q');
+  q.addEventListener('input',debounce(()=>{sq=q.value;shown=50;runSearch()},140));
+  for(const [id,set] of [['qp',v=>sp=v],['qw',v=>sw=v],['qd',v=>sd=v],['qs',v=>ss=v]])$('#'+id).addEventListener('change',e=>{set(e.target.value);shown=50;runSearch()});
+  $('#more').addEventListener('click',()=>{shown+=50;runSearch()});
+  runSearch();
+}
+function runSearch(){
+  const terms=parseQ(sq),s0=sd==='all'?0:Date.now()-(+sd)*DAY;
+  const pool=D.convs.filter(c=>c.last>=s0&&(sp==='all'||(sp==='none'?!inProj(c):c.pid===sp)));
+  let res;
+  if(terms.length){
+    const sc=[];
+    for(const c of pool){let s=0,ok=true;for(const t of terms){const n=hits(c,t);if(!n){ok=false;break}s+=Math.min(n,20)+(sw==='any'&&c.lt.includes(t)?8:0)}if(ok)sc.push([c,s])}
+    if(ss==='best')sc.sort((a,b)=>b[1]-a[1]||b[0].last-a[0].last);else if(ss==='old')sc.sort((a,b)=>a[0].last-b[0].last);else sc.sort((a,b)=>b[0].last-a[0].last);
+    res=sc.map(r=>r[0]);
+  }else{res=pool.slice();if(ss==='old')res.reverse()}
+  lastTerms=terms;
+  $('#qn').textContent=terms.length?`${plural(res.length,'chat')} match`:`${plural(res.length,'chat')}, ${ss==='old'?'oldest':'newest'} first`;
+  $('#res').innerHTML=res.slice(0,shown).map(c=>rowHTML(c,terms)).join('')||'<li class="note" style="padding:14px 0">No chats match. Try fewer words, or set "Look in" to Anywhere.</li>';
+  $('#more').hidden=res.length<=shown;
+}
+
+/* projects */
+function vProj(H,B){
+  const p=projSel&&projById.get(projSel);
+  if(!D.projects.length){H.innerHTML='<h1>No projects yet</h1><p class="sub">Your export had no projects.json, or you haven\'t made any projects on claude.ai.</p>';B.innerHTML='';return}
+  if(!p){
+    const files=D.projects.reduce((n,x)=>n+x.docs.length,0);
+    H.innerHTML=`<h1>${plural(D.projects.length,'project')}, ${plural(files,'knowledge file')}</h1><p class="sub">Sorted by last activity.${D.linked?'':' Your export doesn\'t link chats to projects, so chat counts are hidden.'}</p>`;
+    B.innerHTML=`<div class="pg">${D.projects.map(x=>`<button class="pc" data-act="proj" data-id="${esc(x.id)}"><span class="pn">${esc(x.name)}</span><span class="pd">${esc(x.desc||x.instr||'No description')}</span><span class="meta">${D.linked?`<span><b>${x.chats.length}</b> chats</span>`:''}<span><b>${x.docs.length}</b> files</span><span style="color:var(--mute)">${x.last?fmtD(x.last):''}${x.starter?' · starter':''}</span></span></button>`).join('')}</div>`;
+    return;
+  }
+  H.innerHTML=`<button class="btn" data-act="projback" style="margin-top:18px">← All projects</button><h1>${esc(p.name)}</h1><p class="sub">${esc(p.desc||'No description')}</p>
+  <div class="tiles" style="margin-top:18px">${D.linked?`<div class="tile"><b>${p.chats.length}</b><span>chats</span></div>`:''}<div class="tile"><b>${p.docs.length}</b><span>knowledge files</span></div><div class="tile"><b>${p.created?fmtDS(p.created):'–'}</b><span>created</span></div><div class="tile"><b>${p.last?fmtDS(p.last):'–'}</b><span>last active</span></div></div>`;
+  B.innerHTML=`<div class="grid2">
+    <section><h2>Instructions</h2><p class="note">What Claude is told in every chat of this project.</p>${p.instr?`<div class="pre">${esc(p.instr)}</div>`:'<p class="empty">No custom instructions.</p>'}
+      <h2 style="margin-top:32px">Knowledge files</h2><p class="note">Tap a file to read it.</p>${p.docs.length?`<div class="files">${p.docs.map(d=>`<details><summary>${esc(d.name)} <small>${CF.format(wc(d.content))} words</small></summary><div class="pre">${esc(d.content.slice(0,40000))}${d.content.length>40000?'\n…':''}</div></details>`).join('')}</div>`:'<p class="empty">No files.</p>'}</section>
+    <section><h2>Chats</h2>${D.linked?`<p class="note">${p.chats.length?'Newest first.':'No chats in this project.'}</p><ul class="list">${p.chats.slice(0,40).map(c=>rowHTML(c,[])).join('')}</ul>${p.chats.length>40?`<button class="btn more" data-act="projsearch" data-id="${esc(p.id)}">See all ${p.chats.length} in Search</button>`:''}`:'<p class="empty">Your export doesn\'t link chats to projects. Search for words from this project instead.</p>'}</section>
+  </div>`;
+}
+
+/* ideas */
+function vIdeas(H,B){
+  const M=mine();
+  if(!topicsAll)topicsAll=topics(D.convs,14);
+  H.innerHTML=`<h1>${plural(M.qs.length,'question')} and ${plural(M.fw.length,'framework')} hiding in your chats</h1><p class="sub">Every question you asked Claude is one your audience asks too. Save the strong ones and copy them out as a post backlog.</p>`;
+  const qRows=M.qs.slice(0,qN).map((q,i)=>{const k=skey('q',q.text);return `<li><button class="row" data-act="open" data-id="${esc(q.cid)}" data-q="${esc(q.text)}"><b style="font-weight:500">${esc(q.text)}</b><small>${esc((byId.get(q.cid)||{}).title||'')} · ${fmtD(q.at)}</small></button><button class="star" data-act="save" data-kind="q" data-i="${i}" aria-pressed="${isSaved(k)}">${isSaved(k)?'Saved':'Save'}</button></li>`}).join('');
+  const fRows=M.fw.slice(0,fN).map((f,i)=>{const k=skey('f',fwText(f));return `<article class="fc"><h3>${esc(f.title)}</h3><ol>${f.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><footer><button class="link" data-act="open" data-id="${esc(f.cid)}">${esc((byId.get(f.cid)||{}).title||'Open chat')}</button><button class="star" data-act="save" data-kind="f" data-i="${i}" aria-pressed="${isSaved(k)}">${isSaved(k)?'Saved':'Save'}</button></footer></article>`}).join('');
+  B.innerHTML=`<div class="grid2">
+    <section><h2>Topics across all your chats</h2><p class="note">Chats mentioning each. Tap to search.</p>${topicsAll.length?barsHTML(topicsAll.map(t=>({id:t.w,name:t.w,v:t.d,tip:`Mentioned in ${plural(t.d,'chat')}`})),'topic'):'<p class="empty">Not enough chats to spot topics yet.</p>'}</section>
+    <section><h2>Saved ideas</h2><p class="note">${saved.length?`${plural(saved.length,'idea')}, newest first.`:'Nothing saved yet. Tap Save on a question or framework below.'}</p>
+      ${saved.length?`<ul class="sv">${saved.map((s,i)=>`<li><div><p>${esc(s.text)}</p><small>${s.kind==='q'?'Question':'Framework'}${byId.has(s.cid)?` · from “${esc(byId.get(s.cid).title)}”`:''}</small></div><button class="star" data-act="unsave" data-i="${i}">Remove</button></li>`).join('')}</ul><button class="btn" data-act="copysaved">Copy all as Markdown</button>`:''}</section>
+  </div>
+  <section><h2>Questions you asked</h2><p class="note">Newest first. Each one is a ready-made hook.</p>${qRows?`<ul class="qs">${qRows}</ul>`:'<p class="empty">No questions found yet.</p>'}${M.qs.length>qN?`<button class="btn more" data-act="moreq">Show 20 more</button>`:''}</section>
+  <section><h2>Frameworks Claude gave you</h2><p class="note">Lists of three or more steps from Claude's replies, newest first. Each one can become a carousel or thread.</p>${fRows?`<div class="fw">${fRows}</div>`:'<p class="empty">No list-style frameworks found yet.</p>'}${M.fw.length>fN?`<button class="btn more" data-act="moref">Show 12 more</button>`:''}</section>`;
+}
+
+/* reader */
+function openChat(id,terms){
+  const c=byId.get(id);if(!c)return;cur=c;
+  const p=inProj(c)&&projById.get(c.pid);
+  $('#rdT').textContent=c.title;
+  $('#rdM').textContent=[p?p.name:'',fmtDT(c.created),plural(c.msgs.length,'message')].filter(Boolean).join(' · ');
+  $('#rdB').innerHTML=(c.summary?`<p class="sum">${esc(c.summary)}</p>`:'')+(c.files&&c.files.length?`<p class="note" style="margin-top:16px">Files: ${esc(c.files.join(', '))}</p>`:'')+
+    (c.msgs.map(m=>`<article class="msg ${m.r}"><div class="who">${m.r==='h'?'You':'Claude'}<small>${fmtDT(m.at)}</small></div><div class="body">${fin(md(hl(m.t,terms)))}</div></article>`).join('')||'<p class="empty" style="margin-top:16px">This chat has no messages.</p>');
+  const rd=$('#rd');lastFocus=document.activeElement;rd.hidden=false;rd.scrollTop=0;document.body.style.overflow='hidden';$('#rdClose').focus();
+  const mk=rd.querySelector('mark');if(mk)mk.scrollIntoView({block:'center'});
+}
+function closeChat(){$('#rd').hidden=true;document.body.style.overflow='';cur=null;if(lastFocus&&lastFocus.isConnected)lastFocus.focus()}
+const chatMd=c=>`# ${c.title}\n\n`+c.msgs.map(m=>`**${m.r==='h'?'You':'Claude'}** · ${fmtDT(m.at)}\n\n${m.t}`).join('\n\n---\n\n')+'\n';
+async function copyText(t,btn){
+  try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>{btn.textContent=o},1600)}
+  catch(e){$('#cbT').value=t;$('#cb').hidden=false;$('#cbT').focus();$('#cbT').select()}
+}
+
+/* ---------- events ---------- */
+function openImp(force){const el=$('#imp'),open=force===true?true:el.hidden;el.hidden=!open;$('#impBtn').setAttribute('aria-expanded',String(open))}
+let clearArm=0;
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const act=a.dataset.act,id=a.dataset.id;
+  if(act==='open')openChat(id,a.dataset.q?[a.dataset.q.slice(0,60)]:view==='search'?lastTerms:[]);
+  else if(act==='close')closeChat();
+  else if(act==='copychat'&&cur)copyText(chatMd(cur),a);
+  else if(act==='cbx')$('#cb').hidden=true;
+  else if(act==='range'){range=a.dataset.r;render()}
+  else if(act==='topic'){sq=/\s/.test(id)?`"${id}"`:id;sw='any';sp='all';shown=50;if(location.hash==='#search')render();else location.hash='#search'}
+  else if(act==='proj'){if(!id){sp='none';sq='';location.hash='#search';return}projSel=id;if(location.hash==='#projects'){render();scrollTo(0,0)}else{keepProj=true;location.hash='#projects'}}
+  else if(act==='projback'){projSel=null;render()}
+  else if(act==='projsearch'){sp=id;sq='';location.hash='#search'}
+  else if(act==='imp')openImp(true);
+  else if(act==='moreq'){qN+=20;render()}
+  else if(act==='moref'){fN+=12;render()}
+  else if(act==='save'){
+    const M=mine(),i=+a.dataset.i,kind=a.dataset.kind,it=kind==='q'?M.qs[i]:M.fw[i];if(!it)return;
+    const text=kind==='q'?it.text:fwText(it),k=skey(kind,text),j=saved.findIndex(s=>s.k===k);
+    if(j>-1)saved.splice(j,1);else saved.unshift({k,kind,text,cid:it.cid,at:it.at,savedAt:Date.now()});
+    idb.set('saved',saved);render();
+  }
+  else if(act==='unsave'){saved.splice(+a.dataset.i,1);idb.set('saved',saved);render()}
+  else if(act==='copysaved')copyText('# Content ideas from my Claude chats\n\n'+saved.map(s=>s.kind==='q'?`- ${s.text}`:`\n### ${s.text.split('\n')[0]}\n${s.text.split('\n').slice(1).join('\n')}\n`).join('\n')+'\n',a);
+  else if(act==='sample'){await idb.del('data');D=sample();persisted=false;projSel=null;prep();render();$('#impS').textContent='Showing sample data. Import again any time.'}
+  else if(act==='clear'){
+    if(Date.now()-clearArm>4000){clearArm=Date.now();a.textContent='Tap again to clear everything';setTimeout(()=>{if(a.isConnected)a.textContent='Clear my data'},4000);return}
+    clearArm=0;a.textContent='Clear my data';
+    D={source:'empty',convs:[],projects:[]};saved=[];
+    await idb.set('data',D);await idb.del('saved');persisted=false;projSel=null;prep();render();$('#impS').textContent='Cleared. Your chats are gone from this browser.';
+  }
+});
+$('#impBtn').addEventListener('click',()=>openImp());
+$('#file').addEventListener('change',e=>{doImport(e.target.files);e.target.value=''});
+const drop=$('#drop');
+for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')});
+for(const ev of ['dragleave','drop'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')});
+drop.addEventListener('drop',e=>doImport(e.dataTransfer.files));
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length&&!drop.contains(e.target)){openImp(true);doImport(e.dataTransfer.files)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#cb').hidden)$('#cb').hidden=true;else if(!$('#rd').hidden)closeChat()}});
+let keepProj=false;
+addEventListener('hashchange',()=>{if(!keepProj)projSel=null;keepProj=false;go(location.hash.slice(1));scrollTo(0,0)});
+function go(v){view=['dashboard','search','projects','ideas'].includes(v)?v:'dashboard';if(!$('#rd').hidden)closeChat();render();if(view==='search'&&$('#q')&&matchMedia('(hover:hover)').matches)$('#q').focus()}
+const tip=$('#tip');
+const place=(x,y)=>{const w=tip.offsetWidth,h=tip.offsetHeight;let px=x+14,py=y-h-12;if(px+w>innerWidth-8)px=x-w-14;if(py<8)py=y+18;tip.style.transform=`translate(${Math.max(8,px)}px,${py}px)`};
+document.addEventListener('pointerover',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t||!t.dataset.tip){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;place(e.clientX,e.clientY)});
+document.addEventListener('pointermove',e=>{if(!tip.hidden)place(e.clientX,e.clientY)});
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t||!t.dataset.tip){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;const r=t.getBoundingClientRect();place(r.left+r.width/2,r.top)});
+addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
+
+/* ---------- sample data (fictional) ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SP=[
+ ['Creation100x content engine','Weekly content system for founder clients: pillars, hooks, repurposing and audits.','You are my content strategist. Write in a direct founder-to-founder voice. No buzzwords, no emojis. Always give three hook options and say which one you would post.',[['brand-voice.md','Voice: direct, warm, specific. Short sentences. Numbers over adjectives.\nAvoid: "game-changer", "unlock", "leverage", hashtags in the body.\nAlways end with one question the reader can answer in a comment.'],['content-pillars.md','1. Proof: client results with a number\n2. Point of view: beliefs about founder-led growth\n3. Process: how we build content systems\n4. Personal: the story behind Creation100x']]],
+ ['Founder storytelling','Origin stories, client stories and the story bank for the About page and talks.','Help me turn real events into stories. Ask for missing details before writing. Never invent numbers or quotes.',[['story-bank.md','- Hostel room, first client, Rs 5,000 retainer\n- The week we lost two clients and rebuilt the offer\n- First inbound lead from a single LinkedIn post']]],
+ ['YouTube & Reels scripts','Scripts, outlines and titles for long videos and 60-second reels.','Write scripts for spoken delivery. Mark hooks, beats and the call to action. Keep reels under 150 words.',[]],
+ ['Client proposals & sales','Proposals, pricing, discovery calls and follow-ups.','You are my sales partner. Keep proposals to one page. Price on outcomes, not hours.',[['pricing-2026.md','Starter: 8 posts a month + 1 strategy call\nGrowth: 12 posts + 2 carousels + monthly report\nAuthority: 16 posts + newsletter + comment management']]],
+ ['Automations & code','n8n workflows, the Creation100x site and spreadsheet formulas.','Give working code first, then a short explanation. Prefer simple tools.',[]],
+ ['Study notes','Semester notes, viva practice and exam revision.','Teach me step by step with small examples. Quiz me at the end.',[['syllabus.txt','DBMS: ER model, normalization, SQL, transactions\nOS: processes, scheduling, deadlock, memory\nCN: OSI model, TCP/IP, routing']]]
+];
+const T3='```';
+const ST=[
+ [0,'Weekly content plan for SaaS founder|Content plan for fintech founder|Content plan for D2C skincare brand',[['Can you build a 5-post LinkedIn plan for a B2B SaaS founder who sells to HR teams? What pillars should we rotate?','Here is a rotation that keeps reach and trust balanced.\n\n**The 4-pillar rotation**\n1. Proof: a customer result with a number in the first line\n2. Point of view: one belief about HR software most people get wrong\n3. Process: how the team ships, with a screenshot\n4. Personal: a founder moment that explains why the company exists\n\nPost 5 recycles last week\'s best performer with a new hook.'],['How many hooks should I test per post?','Three. Write one curiosity hook, one contrarian hook and one number-led hook. Keep the winner as next week\'s template.']]],
+ [0,'Repurposing one podcast into 10 posts|Repurpose webinar into a week of content',[['I have a 45 minute podcast with a founder. How do I turn it into a week of content without it feeling repetitive?','Use the 1-to-10 cascade:\n1. Pull 3 clips under 60 seconds, one idea each\n2. Turn the strongest clip into a 6-slide carousel\n3. Write one long LinkedIn post from the main story\n4. Make 2 quote cards from lines that work without context\n5. Send the full episode to the newsletter with a 3-line summary\n\nSpread them over 7 days so each format reaches a different slice of the audience.']]],
+ [0,'Hook bank for founder clients|More hooks: contrarian angle',[['Give me hook formulas that work for founders who hate sounding salesy?','Hook formulas that don\'t sound like ads:\n1. The admission: "I was wrong about ___ for 3 years."\n2. The number: "We lost 40% of users in one week. Here\'s why."\n3. The quiet flex: "Our smallest customer taught us the biggest lesson."\n4. The uncomfortable question: "Is your product the actual problem?"\n5. The before and after: "Last year: 0 inbound. This year: 3 calls a week."'],['Which of these works best for a first post from a quiet founder?','The admission. It lowers the guard of the reader and makes the founder look honest rather than loud.']]],
+ [0,'Content audit for Q4|Monthly content audit',[['Here are my last 30 posts with impressions. Which pillar is underperforming and what should I cut?','Process posts get half the reach of proof posts, but they drive most of your profile visits. Keep them, shorten them and lead with the result. Cut the generic motivation posts: they get likes but no clicks.\n\nNext month:\n1. Two proof posts a week\n2. One process post with a screenshot\n3. Zero quote-image posts\n4. One experiment: a poll on pricing']]],
+ [1,'Origin story for About page|Origin story for podcast intro',[['Help me write my origin story as a founder who started an agency from a hostel room. What structure works?','Use the 5-beat origin structure:\n1. The ordinary world: what you were doing before\n2. The crack: the moment that annoyed you enough to act\n3. The first ugly attempt\n4. The proof it worked for one person\n5. The mission, in one sentence a customer would repeat']]],
+ [1,'Turning client wins into stories',[['How do I turn a client result into a story instead of a case study?','Lead with the client\'s problem in their words, not yours. Then:\n1. Show the moment they almost gave up\n2. Name the one change that mattered\n3. Give the number\n4. End with what they can do now that they couldn\'t before']]],
+ [1,'Why founder stories feel fake',[['Why do founder stories on LinkedIn feel fake?','Most fail for the same reasons:\n1. The lesson comes before the story\n2. Every story ends in success\n3. There are no specific details: names, places, numbers\n4. The founder is the hero instead of the customer']]],
+ [2,'60-second reel: Claude for founders|Reel script: batch a month of content',[['Write a 60 second reel script showing how a founder can use Claude to plan a week of content. Can it open with a strong hook?','**Hook (0-3s):** "I planned a month of content in 20 minutes. Here is the exact prompt."\n\n**Beats**\n1. Show the messy notes file\n2. Paste it into Claude with the pillar prompt\n3. Scroll the 20 post ideas it returns\n4. Pick 3 and show the finished drafts\n5. CTA: comment PLAN for the prompt']]],
+ [2,'YouTube outline: AI content system',[['Outline a 10 minute YouTube video on building an AI content system for a one-person business.','Outline:\n1. Cold open: the result first, 30 posts from one interview\n2. The problem: why most AI content sounds the same\n3. Step 1: capture raw ideas daily\n4. Step 2: give the model your voice with 5 real examples\n5. Step 3: batch, edit, schedule\n6. Common mistakes and how to avoid them\n7. CTA to the free template']]],
+ [2,'Title ideas: LinkedIn clients video',[['Give me 5 title ideas for a video about getting clients from LinkedIn without ads?','1. I Got 12 Clients From LinkedIn Without Ads\n2. The LinkedIn System That Replaced My Cold Emails\n3. Stop Posting Like This on LinkedIn\n4. How Founders Get Inbound Leads in 90 Days\n5. LinkedIn Clients With Zero Ad Spend']]],
+ [3,'Proposal: ghostwriting retainer|Proposal: personal brand package',[['Draft a proposal for a 3-month LinkedIn ghostwriting retainer for a fintech founder. How should I price it?','Price on outcome tiers, not post count:\n1. Starter: 8 posts a month, one strategy call\n2. Growth: 12 posts, 2 carousels, monthly report\n3. Authority: 16 posts, newsletter, comment management\n\nShow Authority first so Growth looks like the sensible choice.']]],
+ [3,'Discovery call questions',[['What questions should I ask in a discovery call with a founder who wants personal branding?','Ask these in order:\n1. What does a great client look like for you right now?\n2. Where do your best deals come from today?\n3. What have you posted before, and what happened?\n4. How much time can you give us each week?\n5. What would make this a clear win in 90 days?']]],
+ [3,'Follow-up after no reply',[['A client went silent after the proposal. Can you write a follow-up that doesn\'t sound desperate?','Subject: quick one on the content plan\n\nHi Priya, I held the March start date for you until Friday. If timing has changed, a one-line reply is perfect and I\'ll close the file. If not, I can send the first 3 drafts next week.']]],
+ [3,'Handling the price objection',[['How do I handle "your retainer is too expensive" from a founder?','Don\'t drop the price, drop the scope. Offer Starter, show what one inbound deal is worth to them, and compare it with the monthly fee.']]],
+ [4,'n8n workflow to repurpose posts',[['Build me an n8n workflow that takes a new LinkedIn post and drafts a thread and a newsletter blurb.','Workflow:\n1. Trigger: webhook when a post goes live\n2. Claude node: rewrite as a 5-part thread\n3. Claude node: write a 60-word newsletter blurb\n4. Notion node: save both drafts to the content database\n5. Slack node: ping you for review']]],
+ [4,'Next.js hydration error on date',[['Why is my Next.js page showing a hydration error when I render the date?','The server and browser render different date strings. Format the date on the client after mount, or pass a fixed string from the server.\n\n'+T3+'tsx\nconst [d, setD] = useState(\'\')\nuseEffect(() => setD(new Date().toLocaleDateString()), [])\n'+T3]]],
+ [4,'Sheets formula for content tracker',[['Can you write a formula that counts posts per pillar per month in my tracker?','Use COUNTIFS:\n\n'+T3+'\n=COUNTIFS(B:B, "Proof", A:A, ">="&DATE(2026,11,1), A:A, "<"&DATE(2026,12,1))\n'+T3]]],
+ [5,'DBMS normalization explained|Revision: 2NF vs 3NF',[['Explain normalization in DBMS with a simple example. What is the difference between 2NF and 3NF?','Normal forms in order:\n1. 1NF: every cell holds one value\n2. 2NF: no column depends on only part of a composite key\n3. 3NF: no column depends on another non-key column\n4. BCNF: every determinant is a candidate key']]],
+ [5,'OS: deadlock conditions',[['What are the four conditions for deadlock?','All four must hold at once:\n1. Mutual exclusion\n2. Hold and wait\n3. No preemption\n4. Circular wait\n\nBreak any one and deadlock can\'t happen.']]],
+ [5,'Viva practice: computer networks',[['Can you ask me viva questions on the OSI model one at a time?','Question 1: which layer handles routing, and name one protocol that works there?'],['Network layer, and IP.','Correct. Question 2: what is the difference between TCP and UDP, and when would you pick UDP?']]],
+ [-1,'Planning my week|Weekly plan: exams and clients',[['Help me plan this week: 3 client deliverables, 2 exams and the gym 4 times. What should I cut?','Time-block it:\n1. Mornings: deep work on client deliverables\n2. Afternoons: study in 50-minute blocks\n3. Evenings: gym, then a 20-minute review\n4. Cut: the second podcast pitch this week']]],
+ [-1,'Instagram bio rewrite',[['Can you rewrite my Instagram bio so founders know what I do in 3 seconds?','I turn founders into the voice of their industry.\nContent systems · LinkedIn · YouTube\nFree content audit below']]],
+ [-1,'Pricing my first digital product',[['Should I price my Notion content template at $19 or $49?','Price it at $29 with a $49 bundle that includes the hook bank. Launch to your email list first and watch the conversion rate before changing anything.']]]
+];
+function sample(){
+  const R=rng(7),now=Date.now(),HRS=[9,10,10,11,14,16,20,21,22,22,23,23,0,21];
+  const P=SP.map((p,i)=>({id:'sample-p'+i,name:p[0],desc:p[1],instr:p[2],docs:p[3].map(d=>({name:d[0],content:d[1],created:0})),created:0,updated:0,starter:false}));
+  const convs=[],used=new Map(),N=72;
+  for(let i=0;i<N;i++){
+    const ti=i<ST.length?i:Math.floor(R()*ST.length),t=ST[ti],k=used.get(ti)||0;used.set(ti,k+1);
+    const titles=t[1].split('|');
+    const off=i<6?i:Math.floor(R()**1.6*210);
+    const d=new Date(now-off*DAY);d.setHours(HRS[Math.floor(R()*HRS.length)],Math.floor(R()*60),0,0);
+    let at=Math.min(d.getTime(),now-60000*(40+i));
+    const msgs=[];for(const [h,a] of t[2]){msgs.push({r:'h',t:h,at});at+=60000*(1+Math.floor(R()*3));msgs.push({r:'a',t:a,at});at+=60000*(2+Math.floor(R()*6))}
+    convs.push({id:'sample-c'+i,title:titles[k%titles.length],created:msgs[0].at,updated:at,pid:t[0]>=0?P[t[0]].id:null,summary:'',files:[],msgs});
+  }
+  for(const p of P){const cs=convs.filter(c=>c.pid===p.id);const f=Math.min(...cs.map(c=>c.created));p.created=f-3*DAY;p.updated=Math.max(...cs.map(c=>c.updated));p.docs.forEach(d=>d.created=p.created)}
+  return{source:'sample',importedAt:now,convs,projects:P};
+}
+
+/* ---------- boot ---------- */
+(async()=>{
+  const d=await idb.get('data'),s=await idb.get('saved');
+  if(Array.isArray(s))saved=s;
+  if(d&&d.source==='export'&&Array.isArray(d.convs)){D=d;persisted=true}
+  else if(d&&d.source==='empty')D={source:'empty',convs:[],projects:[]};
+  else D=sample();
+  prep();
+  view=['dashboard','search','projects','ideas'].includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';
+  render();
+})();
+}
+</script>
+</body>
+</html>
